@@ -20,9 +20,15 @@ Implemented:
 
 - dependency-free Node.js backend
 - local JSON persistence in `data/dev-db.json`
+- login/session auth for the operator dashboard
+- account-scoped dashboard/API responses
+- account/location settings editor
 - simulated SMS provider with Twilio-compatible adapter boundary
+- durable local job queue for SMS sends and retries
 - missed-call webhook handling
 - inbound SMS handling
+- Twilio-ready XML responses for voice/SMS webhooks
+- optional Twilio request signature validation
 - contact matching and duplicate suppression
 - STOP/opt-out logic
 - quiet-hours eligibility logic
@@ -30,9 +36,12 @@ Implemented:
 - manual booking outcome tracking
 - weekly recovery report endpoint
 - basic operator dashboard
+- Postgres schema preparation in `sql/001_initial_schema.sql`
+- SQL migration runner using `psql`
+- Dockerfile and pilot deployment checklist
 - domain tests
 
-Recommended next step: validate the workflow with 5-10 home-service owners while continuing the MVP toward Postgres, authentication, and real Twilio/Telnyx credentials.
+Recommended next step: validate the workflow with 5-10 home-service owners while wiring the first real Twilio/Telnyx number and moving persistence from JSON to Postgres.
 
 ## Documentation Map
 
@@ -86,7 +95,30 @@ Open:
 http://127.0.0.1:3000
 ```
 
+Development login:
+
+```text
+Email: admin@example.com
+Password: admin123
+```
+
 By default, SMS sending is simulated. To wire real SMS later, set `SMS_PROVIDER=twilio` plus `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`.
+
+For a shared/staging deployment, copy `.env.example`, change `ADMIN_PASSWORD`, set `COOKIE_SECURE=true`, and set `TWILIO_VALIDATE_SIGNATURE=true`.
+
+Check whether a deployment environment is pilot-ready:
+
+```bash
+npm run check:pilot
+```
+
+This check is expected to fail on a local demo environment until real admin credentials, HTTPS cookie settings, and Twilio credentials are configured.
+
+Run SQL migrations once `DATABASE_URL` points at a Postgres database and `psql` is installed:
+
+```bash
+npm run db:migrate
+```
 
 ## Sources And Market Notes
 

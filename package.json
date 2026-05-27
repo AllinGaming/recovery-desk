@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "node src/server.js",
     "start": "node src/server.js",
+    "check:pilot": "node scripts/check-pilot-env.js",
+    "db:migrate": "node scripts/run-migrations.js",
     "test": "node --test"
   },
   "engines": {

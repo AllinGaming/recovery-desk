@@ -363,7 +363,15 @@ export async function handleInboundCall(state, payload, { smsProvider, now = new
   });
 
   try {
-    const sent = await smsProvider.sendSms({ to: contact.phone, from: location.phone, body });
+    const sent = await smsProvider.sendSms({
+      to: contact.phone,
+      from: location.phone,
+      body,
+      accountId: location.accountId,
+      leadId: lead.id,
+      contactId: contact.id,
+      conversationId: conversation.id
+    });
     state.messages.push({
       id: createId("msg"),
       conversationId: conversation.id,
@@ -804,8 +812,8 @@ export function createWeeklyReport(state, accountId = "acct_demo") {
   };
 }
 
-export function buildDashboardView(state) {
-  const report = createWeeklyReport(state);
+export function buildDashboardView(state, accountId = "acct_demo") {
+  const report = createWeeklyReport(state, accountId);
   const contactsById = new Map(state.contacts.map((contact) => [contact.id, contact]));
   const conversationsByLead = new Map(state.conversations.map((conversation) => [conversation.leadId, conversation]));
   const messagesByConversation = new Map();
@@ -817,7 +825,8 @@ export function buildDashboardView(state) {
     messagesByConversation.get(message.conversationId).push(message);
   }
 
-  const leads = [...state.leads]
+  const leads = state.leads
+    .filter((lead) => lead.accountId === accountId)
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
     .map((lead) => {
       const contact = contactsById.get(lead.contactId);
@@ -834,9 +843,12 @@ export function buildDashboardView(state) {
 
   return {
     report,
-    accounts: state.accounts,
-    locations: state.locations,
+    accounts: state.accounts.filter((account) => account.id === accountId),
+    locations: state.locations.filter((location) => location.accountId === accountId),
     leads,
-    recentAuditEvents: state.auditEvents.slice(-20).reverse()
+    recentAuditEvents: state.auditEvents
+      .filter((event) => !event.accountId || event.accountId === accountId)
+      .slice(-20)
+      .reverse()
   };
 }

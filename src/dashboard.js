@@ -329,7 +329,12 @@ export function renderDashboard() {
         <h1>Revenue Recovery Desk</h1>
         <div class="muted">Missed-call recovery MVP</div>
       </div>
-      <button class="secondary" id="reset-demo" title="Reset local demo data">Reset Demo</button>
+      <div class="actions">
+        <button class="secondary" id="reset-demo" title="Reset local demo data">Reset Demo</button>
+        <form method="post" action="/logout">
+          <button type="submit" title="Sign out">Sign Out</button>
+        </form>
+      </div>
     </div>
   </header>
 
@@ -355,6 +360,29 @@ export function renderDashboard() {
       </div>
 
       <aside class="grid">
+        <section>
+          <h2>Business Settings</h2>
+          <form id="settings-form" class="grid">
+            <div class="field">
+              <label for="settings-account-name">Business name</label>
+              <input id="settings-account-name" name="accountName">
+            </div>
+            <div class="field">
+              <label for="settings-phone">Recovery phone</label>
+              <input id="settings-phone" name="phone">
+            </div>
+            <div class="field">
+              <label for="settings-value">Average job value</label>
+              <input id="settings-value" name="averageJobValue" type="number" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="settings-template">Missed-call SMS</label>
+              <input id="settings-template" name="missedCallSms">
+            </div>
+            <button class="secondary" type="submit">Save Settings</button>
+          </form>
+        </section>
+
         <section>
           <h2>Demo Webhooks</h2>
           <div class="grid">
@@ -491,8 +519,18 @@ export function renderDashboard() {
 
     function render() {
       renderMetrics(state.report);
+      renderSettings();
       renderLeads(state.leads);
       renderEvents(state.recentAuditEvents);
+    }
+
+    function renderSettings() {
+      const account = state.accounts[0] || {};
+      const location = state.locations[0] || {};
+      document.getElementById("settings-account-name").value = account.name || "";
+      document.getElementById("settings-phone").value = location.phone || "";
+      document.getElementById("settings-value").value = account.averageJobValue || 0;
+      document.getElementById("settings-template").value = (location.templates && location.templates.missedCallSms) || "";
     }
 
     document.addEventListener("click", async (event) => {
@@ -523,6 +561,28 @@ export function renderDashboard() {
     });
 
     document.getElementById("status-filter").addEventListener("change", render);
+
+    document.getElementById("settings-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+
+      try {
+        await api("/api/settings", {
+          method: "PATCH",
+          body: JSON.stringify({
+            accountName: form.get("accountName"),
+            locationName: form.get("accountName"),
+            phone: form.get("phone"),
+            averageJobValue: form.get("averageJobValue"),
+            missedCallSms: form.get("missedCallSms")
+          })
+        });
+        toast("Settings saved.");
+        await load();
+      } catch (error) {
+        toast(error.message);
+      }
+    });
 
     document.getElementById("simulate-call").addEventListener("click", async () => {
       try {

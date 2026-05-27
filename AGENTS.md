@@ -34,18 +34,26 @@ As of May 27, 2026, this repo contains documentation and a first runnable local 
 Implemented code:
 
 - `src/server.js`: dependency-free HTTP server, dashboard, and API routing.
+- `src/auth.js`: local email/password login and session cookies.
+- `src/twilio.js`: Twilio webhook signature validation helpers.
+- `src/jobs.js`: local durable job queue for outbound SMS and retries.
 - `src/domain.js`: core missed-call, SMS, opt-out, extraction, escalation, booking, and reporting logic.
 - `src/db.js`: local JSON store for development.
 - `src/providers.js`: simulated SMS provider and Twilio adapter boundary.
 - `src/dashboard.js`: basic operator dashboard.
 - `test/domain.test.js`: domain tests.
+- `test/auth.test.js`: auth tests.
+- `test/twilio.test.js`: Twilio signature tests.
+- `test/jobs.test.js`: local queued job tests.
+- `sql/001_initial_schema.sql`: prepared Postgres schema.
+- `scripts/check-pilot-env.js`: production/pilot environment readiness checker.
+- `scripts/run-migrations.js`: SQL migration runner using `psql`.
+- `deploy/pilot-checklist.md`: staging/pilot checklist.
 
 Not implemented yet:
 
-- Postgres/ORM persistence.
-- Auth.
-- Redis/BullMQ workers.
-- Real webhook signature validation.
+- Runtime Postgres repository.
+- Redis/BullMQ workers for production scale. Local JSON-backed jobs are implemented.
 - Production Twilio/Telnyx setup.
 - Google Calendar integration.
 - AI model provider integration.

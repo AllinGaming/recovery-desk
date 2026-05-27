@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createInitialState } from "../src/db.js";
 import {
+  buildDashboardView,
   canSendMissedCallSms,
   handleInboundCall,
   handleInboundSms,
@@ -171,4 +172,40 @@ test("sms eligibility fails closed when account is paused", () => {
 
   assert.equal(eligibility.allowed, false);
   assert.equal(eligibility.reason, "account_automation_paused");
+});
+
+test("dashboard view is scoped to one account", async () => {
+  const state = createInitialState(new Date("2026-05-27T12:00:00Z"));
+  state.accounts.push({
+    ...state.accounts[0],
+    id: "acct_other",
+    name: "Other Co."
+  });
+  state.locations.push({
+    ...state.locations[0],
+    id: "loc_other",
+    accountId: "acct_other",
+    phone: "+15555550200"
+  });
+
+  await handleInboundCall(state, demoCall("+15555551212"), {
+    smsProvider: new SimulatedSmsProvider(),
+    now: new Date("2026-05-27T12:00:00Z")
+  });
+  await handleInboundCall(state, {
+    provider: "test",
+    from: "+15555551313",
+    to: "+15555550200",
+    status: "no-answer"
+  }, {
+    smsProvider: new SimulatedSmsProvider(),
+    now: new Date("2026-05-27T12:00:00Z")
+  });
+
+  const view = buildDashboardView(state, "acct_demo");
+
+  assert.equal(view.accounts.length, 1);
+  assert.equal(view.accounts[0].id, "acct_demo");
+  assert.equal(view.leads.length, 1);
+  assert.equal(view.leads[0].accountId, "acct_demo");
 });

@@ -56,7 +56,8 @@ export function createInitialState(now = new Date()) {
     recoveryEvents: [],
     auditEvents: [],
     providerEvents: [],
-    agentRuns: []
+    agentRuns: [],
+    jobs: []
   };
 }
 
