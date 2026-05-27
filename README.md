@@ -102,7 +102,7 @@ Email: admin@example.com
 Password: admin123
 ```
 
-By default, SMS sending is simulated. To wire real SMS later, set `SMS_PROVIDER=twilio` plus `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`.
+By default SMS sending is simulated. To wire real SMS later, set `SMS_PROVIDER=twilio` plus `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`.
 
 For a shared/staging deployment, copy `.env.example`, change `ADMIN_PASSWORD`, set `COOKIE_SECURE=true`, and set `TWILIO_VALIDATE_SIGNATURE=true`.
 
